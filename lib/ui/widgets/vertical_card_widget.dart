@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_coffee_shop_app/data/cart_manager.dart';
 import 'package:flutter_coffee_shop_app/entities/coffee.dart';
+import 'package:flutter_coffee_shop_app/ui/screens/checkout_screen.dart';
 import 'package:flutter_coffee_shop_app/ui/screens/detail_screen.dart';
 import 'package:flutter_coffee_shop_app/ui/theme/app_theme.dart';
 import 'package:flutter_coffee_shop_app/ui/widgets/custom_filledbutton.dart';
@@ -127,7 +129,25 @@ class VerticalCardWidget extends StatelessWidget {
                 ),
                 const Spacer(),
                 CustomFilledButton(
-                  onTap: () {},
+                  onTap: () {
+                    // Add to cart and navigate to checkout
+                    final cartManager = CartManager();
+                    cartManager.addItem(CartItem(
+                      id: DateTime.now().millisecondsSinceEpoch.toString(),
+                      coffee: coffee,
+                      dessert: null,
+                      size: 'M',
+                      price: coffee.price,
+                      quantity: 1,
+                    ));
+                    
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CheckoutScreen(cartManager: cartManager),
+                      ),
+                    );
+                  },
                   height: 31,
                   width: 34,
                   color: Apptheme.buttonBackground1Color,
