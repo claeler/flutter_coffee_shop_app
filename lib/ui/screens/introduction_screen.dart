@@ -5,20 +5,38 @@ import 'package:flutter_coffee_shop_app/ui/theme/app_theme.dart';
 import 'package:flutter_coffee_shop_app/ui/widgets/widgets.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
-class IntroductionScreen extends StatelessWidget {
+class IntroductionScreen extends StatefulWidget {
   const IntroductionScreen({Key? key}) : super(key: key);
+
+  @override
+  State<IntroductionScreen> createState() => _IntroductionScreenState();
+}
+
+class _IntroductionScreenState extends State<IntroductionScreen> {
+  late PageController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PageController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final introductionItems = DataTmp.introductionList;
     final int itemCount = introductionItems.length;
 
-    PageController controller = PageController();
     return Scaffold(
       body: Stack(
         children: [
           PageView.builder(
-            controller: controller,
+            controller: _controller,
             physics: const ClampingScrollPhysics(),
             itemCount: itemCount,
             itemBuilder: (context, index) {
@@ -29,7 +47,19 @@ class IntroductionScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     height: double.infinity,
-                    child: Image.network(item.imageUrl, fit: BoxFit.cover),
+                    child: Image.network(
+                      item.imageUrl,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          color: Apptheme.backgroundColor,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   Container(color: Apptheme.backgroundColor.withOpacity(0.7)),
                   Container(
@@ -61,7 +91,7 @@ class IntroductionScreen extends StatelessWidget {
           Container(
             alignment: const Alignment(0, 0.65),
             child: SmoothPageIndicator(
-              controller: controller,
+              controller: _controller,
               count: itemCount,
               effect: const ExpandingDotsEffect(
                 activeDotColor: Apptheme.indicatorActiveColor,
@@ -83,7 +113,7 @@ class IntroductionScreen extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const HomeScreen()),
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
                 );
               },
               child: Text('Get Started', style: Apptheme.cardTitleSmall),
