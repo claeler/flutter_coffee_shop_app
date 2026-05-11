@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../data/cart_manager.dart';
 import '../../entities/coffee.dart';
 import '../animated_product/navigation_service.dart';
+import '../checkout_screen.dart';
 
 /// Mock dessert/treat item model
 class DessertItem {
@@ -88,6 +90,7 @@ class _AnimatedSweetTreatsScreenState extends State<AnimatedSweetTreatsScreen> {
   late final PageController _headingController;
   late double _currentPosition;
   late int _currentHeading;
+  final CartManager _cartManager = CartManager();
 
   void _navigationListener() {
     setState(() {
@@ -284,12 +287,26 @@ class _AnimatedSweetTreatsScreenState extends State<AnimatedSweetTreatsScreen> {
           bottom: size.height * 0.25,
           child: ElevatedButton(
             onPressed: () {
-              // Navigate to checkout or confirm selection
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Added ${widget.coffee.name} with ${DessertItem.mockItems[_currentHeading.clamp(0, DessertItem.mockItems.length - 1)].name}',
-                  ),
+              // Add items to cart and navigate to checkout
+              final selectedDessert = DessertItem.mockItems[_currentHeading.clamp(0, DessertItem.mockItems.length - 1)];
+              
+              // Calculate price based on size (from previous screen logic)
+              double coffeePrice = widget.coffee.price;
+              
+              _cartManager.addItem(CartItem(
+                id: DateTime.now().millisecondsSinceEpoch.toString(),
+                coffee: widget.coffee,
+                dessert: selectedDessert.name,
+                size: 'M',
+                price: coffeePrice + selectedDessert.price,
+                quantity: 1,
+              ));
+              
+              // Navigate to checkout
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CheckoutScreen(cartManager: _cartManager),
                 ),
               );
             },
@@ -358,9 +375,22 @@ class _AnimatedSweetTreatsScreenState extends State<AnimatedSweetTreatsScreen> {
                             ),
                           ),
                           onPressed: () {
-                            // Skip desserts and go to checkout
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Added coffee only')),
+                            // Skip desserts and go to checkout with coffee only
+                            _cartManager.addItem(CartItem(
+                              id: DateTime.now().millisecondsSinceEpoch.toString(),
+                              coffee: widget.coffee,
+                              dessert: null,
+                              size: 'M',
+                              price: widget.coffee.price,
+                              quantity: 1,
+                            ));
+                            
+                            // Navigate to checkout
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CheckoutScreen(cartManager: _cartManager),
+                              ),
                             );
                           },
                           child: Text("No, thanks!",
