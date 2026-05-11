@@ -5,8 +5,31 @@ import 'package:flutter_coffee_shop_app/ui/theme/app_theme.dart';
 
 import '../widgets/widgets.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String? _profileImageUrl;
+  String _userName = 'User';
+
+  @override
+  void initState() {
+    super.initState();
+    // Load user data (in a real app, this would come from authentication)
+    _loadUserData();
+  }
+
+  void _loadUserData() {
+    // Simulated user data - in production, fetch from auth service
+    setState(() {
+      _profileImageUrl = null; // User hasn't set a profile picture
+      _userName = 'Coffee Lover';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +41,13 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const CustomAppBar(),
+              CustomAppBar(
+                profileImageUrl: _profileImageUrl,
+                onProfileTap: () {
+                  // Navigate to profile screen or show profile options
+                  _showProfileOptions();
+                },
+              ),
               const SizedBox(height: 25),
               Text(
                 'Find the best',
@@ -39,10 +68,7 @@ class HomeScreen extends StatelessWidget {
                   itemCount: DataTmp.chips.length,
                   itemBuilder: (BuildContext context, int index) {
                     final coffe = DataTmp.chips[index];
-                    bool isActive = true;
-                    if (index != 0) {
-                      isActive = false;
-                    }
+                    final isActive = index == 0;
                     return Padding(
                       padding: const EdgeInsets.only(right: 27),
                       child: Column(
@@ -95,7 +121,8 @@ class HomeScreen extends StatelessWidget {
                       child: ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         scrollDirection: Axis.vertical,
-                        itemCount: 10,
+                        shrinkWrap: true,
+                        itemCount: DataTmp.coffeeList.length,
                         itemBuilder: (BuildContext context, int index) {
                           return const HorizontalCardWidget();
                         },
@@ -111,11 +138,59 @@ class HomeScreen extends StatelessWidget {
       bottomNavigationBar: const CustomNavBar(),
     );
   }
+
+  void _showProfileOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Apptheme.searchBacgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.person, color: Apptheme.orange1Color),
+              title: Text('Profile', style: Apptheme.cardTitleSmall),
+              onTap: () {
+                Navigator.pop(context);
+                // Navigate to profile screen
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit, color: Apptheme.orange1Color),
+              title: Text('Edit Profile', style: Apptheme.cardTitleSmall),
+              onTap: () {
+                Navigator.pop(context);
+                // Navigate to edit profile screen
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.red),
+              title: Text('Logout', style: Apptheme.cardTitleSmall.copyWith(color: Colors.red)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class CustomAppBar extends StatelessWidget {
+  final String? profileImageUrl;
+  final VoidCallback? onProfileTap;
+
   const CustomAppBar({
     super.key,
+    this.profileImageUrl,
+    this.onProfileTap,
   });
 
   @override
@@ -139,17 +214,38 @@ class CustomAppBar extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        CustomContainer(
-          width: 45,
-          height: 45,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.network(
-              'https://i.imgur.com/uTjWuc8.jpg',
-              fit: BoxFit.cover,
+        GestureDetector(
+          onTap: onProfileTap,
+          child: CustomContainer(
+            width: 45,
+            height: 45,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: profileImageUrl != null
+                  ? Image.network(
+                      profileImageUrl!,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          color: Apptheme.searchBacgroundColor,
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Apptheme.orange1Color,
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  : const Icon(
+                      Icons.person,
+                      color: Apptheme.iconColor,
+                      size: 24,
+                    ),
             ),
           ),
-        )
+        ),
       ],
     );
   }

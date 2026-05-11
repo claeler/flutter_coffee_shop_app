@@ -34,6 +34,17 @@ class HorizontalCardWidget extends StatelessWidget {
                 child: Image.network(
                   'https://i.imgur.com/wV5AoUV.jpg',
                   fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      color: Colors.grey[900],
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
